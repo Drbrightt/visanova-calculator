@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة مستحقات الشراكة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy money tool for a travel creator
+   IDEA: a boarding-pass stub that prints what you earn
+   PICTURE: the live ticket with the big total, beside the inputs
+   COLOUR+TYPE: white / deep ink, passport burgundy accent; Readex Pro numbers, Plex Arabic text
+   LAYOUT: inputs column + ticket column, stacks under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17171a,#f1efec);--mut:light-dark(#62626b,#a6a4ad);
+--line:light-dark(#e4e2df,#2c2c31);--card:light-dark(#faf8f6,#1b1b1f);--acc:#8a1c3c;--acc2:light-dark(#f6e7ec,#3a1522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1180px;margin:0 auto}
+.brand{font:700 14px "Readex Pro",sans-serif;color:var(--acc);letter-spacing:.02em}
+h1{font:700 clamp(28px,4vw,42px)/1.15 "Readex Pro",sans-serif;margin:6px 0 8px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 28px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{display:grid;gap:18px}
+.field label{display:block;font-weight:500;margin-bottom:6px}
+.field small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.step{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.step button{width:52px;border:0;background:transparent;color:var(--ink);font:700 22px "Readex Pro";cursor:pointer}
+.step button:hover{background:var(--acc2)}
+.step input{flex:1;border:0;background:transparent;color:var(--ink);text-align:center;font:700 22px "Readex Pro",sans-serif;padding:10px 0;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rate{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px "Readex Pro";padding:12px 14px}
+.toggle{display:flex;gap:10px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--acc)}
+.ticket{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.ticket .top{background:var(--acc);color:#fff;padding:22px 24px}
+.ticket .top span{opacity:.85;font-size:14px}
+.total{font:700 clamp(36px,6vw,58px)/1.1 "Readex Pro",sans-serif;white-space:nowrap;margin-top:4px}
+.perf{height:0;border-top:2px dashed var(--line);margin:0 18px;position:relative}
+.perf:before,.perf:after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.perf:before{right:-31px}.perf:after{left:-31px}
+.rows{padding:16px 24px 8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{font:700 17px "Readex Pro";white-space:nowrap}
+.row .k{color:var(--mut)}
+.tip{margin:8px 24px 22px;padding:12px 14px;border-radius:12px;background:var(--acc2);font-size:15px}
+.pts{padding:0 24px 22px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+td.n{font-family:"Readex Pro";white-space:nowrap}
+h2{font:700 20px "Readex Pro",sans-serif;margin:36px 0 6px}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+</style></head>
+<body>
+<div class="band">
+  <div class="brand">Visanova International</div>
+  <h1>احسب مستحقاتك من عملائك</h1>
+  <p class="lead">اكتب عدد العملاء اللي جم من خلالك في الشهر، وهتعرف مستحقاتك فورًا.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="field">
+        <label for="s">عملاء الشنغن والسياحة والأعمال في الشهر</label>
+        <div class="step"><button type="button" data-t="s" data-d="1" aria-label="زيادة">+</button><input id="s" type="number" inputmode="numeric" min="0" value="25"><button type="button" data-t="s" data-d="-1" aria-label="نقص">−</button></div>
+      </div>
+      <div class="field">
+        <label for="r">عملاء الإقامات في الشهر</label>
+        <div class="step"><button type="button" data-t="r" data-d="1" aria-label="زيادة">+</button><input id="r" type="number" inputmode="numeric" min="0" value="2"><button type="button" data-t="r" data-d="-1" aria-label="نقص">−</button></div>
+      </div>
+      <div class="field">
+        <label for="eur">سعر اليورو بالجنيه</label>
+        <input id="eur" class="rate" type="number" step="0.01" min="0" value="58.54">
+        <small>اكتب سعر اليورو النهارده من موقع البنك المركزي المصري. العمولة بتتصرف بسعر البنك المركزي يوم الصرف.</small>
+      </div>
+      <label class="toggle"><input id="p" type="checkbox"> <span>أنا شريك في أرباح عملائي</span></label>
+    </div>
+
+    <div class="ticket" aria-live="polite">
+      <div class="top"><span>مستحقاتك عن الشهر</span><div class="total" id="tot">0 جنيه</div></div>
+      <div class="rows" id="rows"></div>
+      <div class="tip" id="tip"></div>
+      <div class="perf"></div>
+      <div class="pts" style="padding-top:18px">
+        <div><b id="ptxt"></b></div>
+        <div class="bar"><i id="pbar"></i></div>
+        <div class="note" id="pnote" style="margin-top:4px"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>جدول المستحقات</h2>
+  <div class="tables">
+    <div><b>الشنغن والسياحة والأعمال (للعميل)</b>
+      <table><tr><th>عملاء الشهر</th><th>المستحق</th></tr>
+      <tr><td>1 – 19</td><td class="n">2,000 جنيه</td></tr><tr><td>20 – 49</td><td class="n">2,800 جنيه</td></tr><tr><td>50 فأكثر</td><td class="n">3,500 جنيه</td></tr><tr><td>شريك في الأرباح</td><td class="n">4,200 جنيه</td></tr></table></div>
+    <div><b>الإقامات (للعميل)</b>
+      <table><tr><th>عملاء الشهر</th><th>المستحق</th></tr>
+      <tr><td>1 – 2</td><td class="n">500 يورو</td></tr><tr><td>3 – 5</td><td class="n">625 يورو</td></tr><tr><td>6 فأكثر</td><td class="n">750 يورو</td></tr><tr><td>شريك في الأرباح</td><td class="n">1,000 يورو</td></tr></table></div>
+  </div>
+  <p class="note">لما توصل لشريحة أعلى، كل عملاء الشهر من نفس النوع بيتحسبوا بسعرها من أول عميل. مستحقات الإقامة بتتصرف على دفعتين: نص عند التعاقد ونص عند صدور الإقامة. الحاسبة تقديرية، والمرجع هو الاتفاقية والكشف الشهري.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const sT=[[50,3500],[20,2800],[1,2000]], rT=[[6,750],[3,625],[1,500]];
+const pick=(n,t)=>{for(const[a,v]of t)if(n>=a)return v;return 0};
+const next=(n,t)=>{const up=[...t].reverse().find(([a])=>a>n);return up||null};
+const num=id=>Math.max(0,Math.floor(+$(id).value||0));
+function calc(){
+  const s=num('s'),r=num('r'),eur=Math.max(0,+$('eur').value||0),p=$('p').checked;
+  const sv=p?4200:pick(s,sT), rv=p?1000:pick(r,rT);
+  const sAmt=s*sv, rEur=r*rv, rAmt=rEur*eur, tot=sAmt+rAmt;
+  $('tot').textContent=fmt(tot)+' جنيه';
+  $('rows').innerHTML=[
+    ['شنغن وسياحة وأعمال',`${s} × ${fmt(sv)} = <b>${fmt(sAmt)} جنيه</b>`],
+    ['إقامات',`${r} × ${fmt(rv)} يورو = <b>${fmt(rEur)} يورو</b>`],
+    ['الإقامات بالجنيه',`<b>${fmt(rAmt)} جنيه</b>`]
+  ].map(([k,v])=>`<div class="row"><span class="k">${k}</span><span>${v}</span></div>`).join('');
+  let tip='';
+  if(p){tip='إنت على نظام الشراكة: أعلى مستحق عن كل عميل.';}
+  else{
+    const ns=next(s,sT),nr=next(r,rT),bits=[];
+    if(ns){const gain=ns[0]*ns[1]-sAmt;bits.push(`لو جبت ${ns[0]-s} عميل شنغن كمان، الشهر كله يتحسب بـ${fmt(ns[1])} جنيه، ومستحقاتك تزيد ${fmt(gain)} جنيه.`)}
+    if(nr&&r>0){bits.push(`ولو جبت ${nr[0]-r} إقامة كمان، كل الإقامات تتحسب بـ${fmt(nr[1])} يورو.`)}
+    tip=bits.join(' ')||'إنت في أعلى شريحة في النوعين.';
+  }
+  $('tip').textContent=tip;
+  const pts=s+r*20;
+  $('ptxt').textContent=`نقاطك الشهر ده: ${fmt(pts)} نقطة`;
+  const months=pts>0?Math.ceil(250/pts):0;
+  const mTxt=months===1?'شهر واحد':months===2?'شهرين':months<=10?months+' شهور':months+' شهر';
+  $('pnote').textContent=p?'تفضل شريك طالما جمعت 100 نقطة على الأقل في كل ربع سنة.':
+    (pts>0?(months<=6?`عميل الشنغن بنقطة والإقامة بـ20 نقطة. بالمعدل ده توصل لـ250 نقطة وتبقى شريك في أرباح عملائك خلال ${mTxt}.`:`عميل الشنغن بنقطة والإقامة بـ20 نقطة. محتاج 250 نقطة في 6 شهور أو 550 نقطة في سنة عشان تبقى شريك في أرباح عملائك.`):'عميل الشنغن بنقطة والإقامة بـ20 نقطة. 250 نقطة في 6 شهور تخليك شريك في أرباح عملائك.');
+  $('pbar').style.width=Math.min(100,(pts*6)/250*100)+'%';
+}
+document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.t);i.value=Math.max(0,num(b.dataset.t)+(+b.dataset.d));calc()}));
+['s','r','eur','p'].forEach(id=>$(id).addEventListener('input',calc));
+$('p').addEventListener('change',calc);
+calc();
+}
+</script>
+</body>
+</html>
